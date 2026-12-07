@@ -1,0 +1,262 @@
+[
+  {
+    "id": "insufficient",
+    "topic": "Why communication matters",
+    "practiceMode": "general",
+    "transcript": "Communication is good.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing",
+    "topic": "Why communication matters",
+    "practiceMode": "general",
+    "transcript": "Um communication is good and I think it is good because we talk and um people talk. It help people and ideas and I mean it is good. People is talking and communication is useful because communication is useful.",
+    "expectedOverall": [
+      25,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-general",
+    "topic": "Why communication matters",
+    "practiceMode": "general",
+    "transcript": "Clear communication helps people coordinate their work and understand each other. First, a speaker should explain the main point before giving details. For example, a team leader can state the goal, assign responsibilities, and invite questions. Second, listening matters as much as speaking. Restating another person's concern can reveal misunderstandings before they become problems. Finally, practice makes feedback useful: record a short explanation, notice one weakness, and try again. To conclude, effective communication combines a clear message, careful listening, and regular practice. Those habits make everyday conversations more productive.",
+    "expectedOverall": [
+      65,
+      95
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-interview",
+    "topic": "Tell me about a teamwork challenge",
+    "practiceMode": "interview",
+    "transcript": "During a class project, our team disagreed about how to divide the research. I was responsible for coordinating the final presentation, so I needed a plan everyone understood. I asked each teammate which section matched their strengths, then wrote a checklist with deadlines. We agreed to review each other's drafts two days before presenting. When one teammate fell behind, I helped narrow their section instead of blaming them. We finished on time and received positive feedback about the presentation's clear structure. I learned that listening first and making responsibilities explicit can turn disagreement into practical teamwork.",
+    "expectedOverall": [
+      65,
+      95
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-presentation",
+    "topic": "Explain a useful study method",
+    "practiceMode": "presentation",
+    "transcript": "Today I want to explain how spaced practice can make studying easier to organize. The main idea is simple: review a topic several times instead of attempting everything in one sitting. First, divide the material into small sections and choose a regular review time. Next, test what you remember before checking your notes. For example, after reading a chapter, close the book and explain its main idea in your own words. Finally, notice which parts remain unclear and return to those parts in the next review. You can adapt the schedule to your workload. My takeaway is to start with one topic, test yourself, and repeat.",
+    "expectedOverall": [
+      65,
+      100
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-storytelling",
+    "topic": "Tell a story about learning a lesson",
+    "practiceMode": "storytelling",
+    "transcript": "Last week I tried to prepare a class presentation without asking anyone for feedback. I thought my explanation was clear, but during rehearsal my friend could not follow the order of my examples. At first I felt frustrated because I had spent the evening writing my notes. Then I realized I was explaining the details before saying what problem the project solved. I moved the main point to the beginning, shortened one example, and practiced again with my friend. This time she could summarize the project in one sentence. I learned that feedback can reveal a problem that more solo practice would miss.",
+    "expectedOverall": [
+      65,
+      100
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-debate",
+    "topic": "Should schools include communication practice?",
+    "practiceMode": "debate",
+    "transcript": "Schools should include regular communication practice because students need to explain ideas as well as understand them. A short discussion or presentation gives students a chance to organize their thoughts and respond to questions. For example, explaining a science project can reveal whether a student understands the reasoning behind the result. Some people argue that this would take time away from core subjects. That concern is reasonable, but communication practice can be built into existing lessons instead of becoming a separate long class. Written work remains valuable, and speaking should complement it. Therefore, brief and purposeful practice can strengthen learning without replacing essential subject teaching.",
+    "expectedOverall": [
+      65,
+      100
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "clear-conversation",
+    "topic": "Suggest a weekend activity to a friend",
+    "practiceMode": "conversation",
+    "transcript": "I would enjoy visiting the park on Saturday afternoon because we could walk and talk without needing a complicated plan. We could meet near the entrance around three, bring water, and choose a shaded route if the weather is warm. If you prefer something indoors, I would also be happy to visit the library cafe. I remember you said you wanted a quiet weekend, so either option should leave us time to relax. I can check the weather before we decide. What would work better for you, and is there a time you would prefer? We can change the plan if something comes up.",
+    "expectedOverall": [
+      65,
+      100
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-general",
+    "topic": "Why communication matters",
+    "practiceMode": "general",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-general",
+    "topic": "Why communication matters",
+    "practiceMode": "general",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-interview",
+    "topic": "Tell me about a teamwork challenge",
+    "practiceMode": "interview",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-interview",
+    "topic": "Tell me about a teamwork challenge",
+    "practiceMode": "interview",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-presentation",
+    "topic": "Explain a useful study method",
+    "practiceMode": "presentation",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-presentation",
+    "topic": "Explain a useful study method",
+    "practiceMode": "presentation",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-storytelling",
+    "topic": "Tell a story about learning a lesson",
+    "practiceMode": "storytelling",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-storytelling",
+    "topic": "Tell a story about learning a lesson",
+    "practiceMode": "storytelling",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-debate",
+    "topic": "Should schools include communication practice?",
+    "practiceMode": "debate",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-debate",
+    "topic": "Should schools include communication practice?",
+    "practiceMode": "debate",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "short-conversation",
+    "topic": "Suggest a weekend activity to a friend",
+    "practiceMode": "conversation",
+    "transcript": "Um it is nice.",
+    "expectedOverall": [
+      0,
+      35
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  },
+  {
+    "id": "developing-conversation",
+    "topic": "Suggest a weekend activity to a friend",
+    "practiceMode": "conversation",
+    "transcript": "Um I think it is good and I think it is very good. It help people and people is happy. I do not have a example but it is good because it is useful and um useful things are good. That is what I think about it.",
+    "expectedOverall": [
+      15,
+      65
+    ],
+    "rubricVersion": "2026-10-v1",
+    "fixtureVersion": "2026-10-09-v2",
+    "referenceType": "synthetic-unreviewed"
+  }
+]

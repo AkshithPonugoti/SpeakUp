@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "SpeakUp"
+version = "1.0.0"
+id = "artifacts/speakup"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23998
+
+[services.development]
+run = "pnpm --filter @workspace/speakup run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/speakup", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/speakup/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23998"
+BASE_PATH = "/"

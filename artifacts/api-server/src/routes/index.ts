@@ -1,0 +1,44 @@
+import { Router, type IRouter } from "express";
+import authRouter from "./auth";
+import topicsRouter from "./topics";
+import sessionsRouter from "./sessions";
+import dashboardRouter from "./dashboard";
+import achievementsRouter from "./achievements";
+import recommendationsRouter from "./recommendations";
+import profileRouter from "./profile";
+import accountRouter from "./account";
+import learningRouter from "./learning";
+import rubricsRouter from "./rubrics";
+import reportEnhancementsRouter from './report-enhancements';
+import analysisJobsRouter from './analysis-jobs';
+import roleplayRouter from './roleplay';
+import accountOperationsRouter from './account-operations';
+import programsRouter from "./programs";
+import reportSharesRouter from "./report-shares";
+import roleplayLiveRouter from "./roleplay-live";
+import reviewsRouter from "./reviews";
+import organizationsRouter from "./organizations";
+
+const router: IRouter = Router();
+
+router.use(authRouter);
+router.use(topicsRouter);
+router.use(sessionsRouter);
+router.use(dashboardRouter);
+router.use(achievementsRouter);
+router.use(recommendationsRouter);
+router.use(profileRouter);
+router.use(accountRouter);
+router.use(learningRouter);
+router.use(rubricsRouter);
+router.use(reportEnhancementsRouter);
+router.use(analysisJobsRouter);
+router.use(roleplayRouter);
+router.use(accountOperationsRouter);
+router.use(programsRouter);
+router.use(reportSharesRouter);
+router.use(roleplayLiveRouter);
+router.use(reviewsRouter);
+router.use(organizationsRouter);
+
+export default router;

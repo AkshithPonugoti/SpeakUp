@@ -1,0 +1,22 @@
+{
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "preinstall": "node -e \"const fs = require('fs'); fs.rmSync('package-lock.json', {force: true}); fs.rmSync('yarn.lock', {force: true}); if (!/pnpm/.test(process.env.npm_config_user_agent || '')) { console.error('Use pnpm instead'); process.exit(1); }\"",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"@workspace/*\" --if-present run typecheck",
+    "test:e2e": "playwright test --project=desktop",
+    "test:e2e:all": "playwright test"
+  },
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.53.2",
+    "cross-env": "^10.1.0",
+    "playwright": "1.53.2",
+    "prettier": "^3.8.4",
+    "typescript": "~5.9.3"
+  }
+}

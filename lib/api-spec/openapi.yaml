@@ -1,0 +1,1164 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: SpeakUp API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: topics
+    description: Topic generation
+  - name: sessions
+    description: Practice sessions
+  - name: analysis-jobs
+    description: Durable speech analysis jobs
+  - name: dashboard
+    description: Dashboard and statistics
+  - name: achievements
+    description: Gamification and achievements
+  - name: recommendations
+    description: Personalized coaching recommendations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /readyz:
+    get:
+      operationId: readinessCheck
+      tags: [health]
+      summary: Readiness check
+      description: Verifies PostgreSQL connectivity and private storage writability.
+      responses:
+        "200":
+          description: Ready to serve traffic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: A required dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Open the local account sign-in page
+      responses:
+        '302':
+          description: Redirect to the local /login page.
+
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the local account session
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        '302':
+          description: Redirect to a safe relative returnTo path, defaulting to /.
+
+  /topics/random:
+    get:
+      operationId: getRandomTopic
+      tags: [topics]
+      summary: Get a random speaking topic
+      parameters:
+        - name: practiceMode
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PracticeMode"
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Technology, Business, Education, Environment, Healthcare, Leadership, Interview, Storytelling, CurrentAffairs, PersonalExperiences, PersuasiveSpeaking, Debate]
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [easy, medium, hard]
+      responses:
+        "200":
+          description: A randomly generated topic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topic"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all practice sessions for the current user
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new practice session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a single session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteSuccess"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /sessions/analyze:
+    post:
+      operationId: analyzeSession
+      tags: [sessions]
+      summary: Analyze a speech transcript with AI and save the session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeSessionInput"
+      responses:
+        "200":
+          description: Analysis results and saved session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /analysis-jobs:
+    post:
+      operationId: createAnalysisJob
+      tags: [analysis-jobs]
+      summary: Queue a durable recording analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeSessionInput"
+      responses:
+        "202":
+          description: Analysis queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJobSnapshot"
+        "400":
+          description: Invalid recording input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /analysis-jobs/{id}:
+    get:
+      operationId: getAnalysisJob
+      tags: [analysis-jobs]
+      summary: Get the latest owner-scoped analysis snapshot
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Latest analysis job snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJobSnapshot"
+        "404":
+          description: Analysis job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /analysis-jobs/{id}/events:
+    get:
+      operationId: getAnalysisJobEvents
+      tags: [analysis-jobs]
+      summary: Stream owner-scoped analysis snapshots
+      description: Authenticated server-sent events containing only public job snapshots. The stream closes on terminal state or after a bounded lifetime.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server-sent analysis job snapshots
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "404":
+          description: Analysis job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get dashboard statistics and overview for the current user
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardData"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /dashboard/progress:
+    get:
+      operationId: getProgressChart
+      tags: [dashboard]
+      summary: Get score trends and weekly/monthly progress for charts
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [week, month, all]
+            default: month
+      responses:
+        "200":
+          description: Progress chart data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressData"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /achievements:
+    get:
+      operationId: listAchievements
+      tags: [achievements]
+      summary: List all achievements and unlocked badges for the current user
+      responses:
+        "200":
+          description: Achievements list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AchievementsResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [recommendations]
+      summary: Get personalized coaching plan and practice recommendations
+      responses:
+        "200":
+          description: Personalized recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationsData"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [Auth]
+      summary: Get the current user's extended profile with stats
+      responses:
+        "200":
+          description: User profile with stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — Bearer <sid>.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    DeleteSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: ["string", "null"]
+          format: email
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+
+    Topic:
+      type: object
+      required: [id, title, category, difficulty, estimatedMinutes, tips]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        estimatedMinutes:
+          type: integer
+        tips:
+          type: array
+          items:
+            type: string
+
+    PracticeMode:
+      type: string
+      enum: [general, interview, presentation, storytelling, debate, conversation]
+      default: general
+
+    SpeechScores:
+      type: object
+      required: [grammar, vocabulary, fluency, structure, relevance, confidence, overall]
+      properties:
+        grammar:
+          type: number
+        vocabulary:
+          type: number
+        fluency:
+          type: number
+        structure:
+          type: number
+        relevance:
+          type: number
+        confidence:
+          type: number
+        overall:
+          type: number
+
+    SpeechFeedback:
+      type: object
+      required: [summary, strengths, weaknesses, improvements, grammarErrors, repeatedWords, fillerWords, speakingLevel, practiceRecommendation]
+      properties:
+        summary:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        grammarErrors:
+          type: array
+          items:
+            type: string
+        repeatedWords:
+          type: array
+          items:
+            type: string
+        fillerWords:
+          type: array
+          items:
+            type: string
+        advancedVocabSuggestions:
+          type: array
+          items:
+            type: string
+        missingConclusion:
+          type: boolean
+        improvedSpeech:
+          type: string
+          maxLength: 12000
+        rewriteChanges:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            maxLength: 2000
+        assessmentReliability:
+          type: object
+          required: [level, reasons]
+          properties:
+            level:
+              type: string
+              enum: [limited, moderate, strong]
+            reasons:
+              type: array
+              items:
+                type: string
+        scoreEvidence:
+          type: array
+          maxItems: 6
+          items:
+            type: object
+            required: [skill, quote, reason, suggestion]
+            properties:
+              skill:
+                type: string
+                enum: [grammar, vocabulary, fluency, structure, relevance, confidence]
+              quote:
+                type: string
+                maxLength: 1000
+              reason:
+                type: string
+                maxLength: 2000
+              suggestion:
+                type: string
+                maxLength: 2000
+        grammarCorrections:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [original, corrected, explanation]
+            properties:
+              original:
+                type: string
+                minLength: 1
+                maxLength: 1000
+              corrected:
+                type: string
+                minLength: 1
+                maxLength: 1000
+              explanation:
+                type: string
+                maxLength: 2000
+        speakingLevel:
+          type: string
+        practiceRecommendation:
+          type: string
+
+    DeliveryMetrics:
+      type: object
+      additionalProperties: false
+      required: [audioDuration, speakingSeconds, pauseCount, longestPause]
+      description: Descriptive offline audio activity and sampled fundamental-frequency estimates. They do not affect AI grading and are not psychological, diagnostic, emotion, confidence, or pronunciation assessments.
+      properties:
+        audioDuration:
+          type: number
+          minimum: 0
+          maximum: 1800
+        speakingSeconds:
+          type: number
+          minimum: 0
+          maximum: 1800
+        pauseCount:
+          type: integer
+          minimum: 0
+          maximum: 3600
+        longestPause:
+          type: number
+          minimum: 0
+          maximum: 1800
+        pauseDetection:
+          $ref: "#/components/schemas/PauseDetection"
+        pitch:
+          $ref: "#/components/schemas/PitchMetrics"
+        vocalStability:
+          $ref: "#/components/schemas/VocalStabilityMetrics"
+
+    PauseDetection:
+      description: Local pause-detection provenance only. Raw ambient samples, audio, and device identifiers are not retained in this object.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [method, thresholdRms]
+          properties:
+            method:
+              type: string
+              enum: [ambient-rms-p90-2s-v1]
+            thresholdRms:
+              type: number
+              minimum: 0.008
+              maximum: 0.050
+              multipleOf: 0.001
+        - type: object
+          additionalProperties: false
+          required: [method, thresholdRms]
+          properties:
+            method:
+              type: string
+              enum: [fixed-rms-v1]
+            thresholdRms:
+              type: number
+              enum: [0.015]
+
+    PitchMetrics:
+      type: object
+      additionalProperties: false
+      required: [method, sourceSampleRate, sampleCount, analyzedSeconds, medianHz, lowHz, highHz, rangeHz, variationSemitones]
+      description: Robust statistics from a bounded sample of YIN-style voiced frames; low/high are the 10th/90th percentiles rather than absolute limits.
+      properties:
+        method:
+          type: string
+          enum: [yin-frame-v1]
+        sourceSampleRate:
+          type: integer
+          minimum: 100
+          maximum: 384000
+        sampleCount:
+          type: integer
+          minimum: 8
+          maximum: 1200
+        analyzedSeconds:
+          type: number
+          minimum: 0.4
+          maximum: 60
+        medianHz:
+          type: number
+          minimum: 40
+          maximum: 600
+        lowHz:
+          type: number
+          minimum: 40
+          maximum: 600
+        highHz:
+          type: number
+          minimum: 40
+          maximum: 600
+        rangeHz:
+          type: number
+          minimum: 0
+          maximum: 560
+        variationSemitones:
+          type: number
+          minimum: 0
+          maximum: 48
+
+    VocalStabilityMetrics:
+      type: object
+      additionalProperties: false
+      required: [method, sampleCount, estimatedJitterPercent, estimatedShimmerPercent]
+      description: Frame-to-frame period and amplitude perturbation estimates from adjacent stable voiced frames; not clinical jitter or shimmer measurements.
+      properties:
+        method:
+          type: string
+          enum: [adjacent-voiced-frames-v1]
+        sampleCount:
+          type: integer
+          minimum: 8
+          maximum: 1199
+        estimatedJitterPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        estimatedShimmerPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    VisualPresenceMetrics:
+      type: object
+      additionalProperties: false
+      required: [method, sampleCount, faceSampleCount, gazeSampleCount, stabilitySampleCount, analyzedDurationSeconds, facePresencePercent, estimatedCameraGazePercent, estimatedFramingPercent, estimatedHeadStabilityPercent]
+      description: Bounded aggregate estimates computed locally from sampled camera frames. No video, image, or landmarks are uploaded or stored.
+      properties:
+        method:
+          type: string
+          enum: [mediapipe-face-landmarker-v1]
+        sampleCount:
+          type: integer
+          minimum: 1
+          maximum: 18000
+        faceSampleCount:
+          type: integer
+          minimum: 0
+          maximum: 18000
+        gazeSampleCount:
+          type: integer
+          minimum: 0
+          maximum: 18000
+        stabilitySampleCount:
+          type: integer
+          minimum: 0
+          maximum: 18000
+        analyzedDurationSeconds:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1800
+        facePresencePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        estimatedCameraGazePercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        estimatedFramingPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        estimatedHeadStabilityPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    AnalysisJobSnapshot:
+      type: object
+      additionalProperties: false
+      required: [id, status, stage, sessionId, error]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed]
+        stage:
+          type: string
+        sessionId:
+          type: [integer, "null"]
+        error:
+          type: [string, "null"]
+
+    Session:
+      type: object
+      required: [id, userId, topic, category, difficulty, duration, transcript, wordCount, sentenceCount, scores, feedback, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        topic:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        duration:
+          type: integer
+          description: Duration in seconds
+        transcript:
+          type: string
+        wordCount:
+          type: integer
+        sentenceCount:
+          type: integer
+        scores:
+          $ref: "#/components/schemas/SpeechScores"
+        feedback:
+          $ref: "#/components/schemas/SpeechFeedback"
+        deliveryMetrics:
+          oneOf:
+            - $ref: "#/components/schemas/DeliveryMetrics"
+            - type: "null"
+        visualPresenceMetrics:
+          oneOf:
+            - $ref: "#/components/schemas/VisualPresenceMetrics"
+            - type: "null"
+        practiceMode:
+          $ref: "#/components/schemas/PracticeMode"
+        rubricVersion:
+          type: ["string", "null"]
+        transcriptSegments:
+          type: ["array", "null"]
+          description: Validated original provider timestamps in seconds; absent when unavailable. Edited text never reuses these timestamps.
+          items:
+            type: object
+            required: [start, end, text]
+            properties:
+              start:
+                type: number
+                minimum: 0
+              end:
+                type: number
+                minimum: 0
+              text:
+                type: string
+                minLength: 1
+        transcriptionProvider:
+          type: ["string", "null"]
+          description: Actual provider used for original transcription.
+        transcriptionSource:
+          type: ["string", "null"]
+          description: Source of the original transcription, retained for provenance.
+        timingQuality:
+          type: ["string", "null"]
+          enum: [provider, unavailable, null]
+          description: Provider-supplied alignment or an honest unavailable fallback.
+        audioUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    SessionInput:
+      type: object
+      required: [topic, category, difficulty, duration, transcript, wordCount, sentenceCount]
+      properties:
+        topic:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        duration:
+          type: integer
+        transcript:
+          type: string
+        wordCount:
+          type: integer
+        sentenceCount:
+          type: integer
+
+    AnalyzeSessionInput:
+      type: object
+      required: [topic, category, difficulty, duration]
+      properties:
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 500
+        category:
+          type: string
+          minLength: 1
+          maxLength: 100
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        duration:
+          type: integer
+          minimum: 5
+          maximum: 1800
+        transcript:
+          type: string
+          maxLength: 50000
+        wordCount:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        sentenceCount:
+          type: integer
+          minimum: 0
+          maximum: 5000
+        practiceMode:
+          $ref: "#/components/schemas/PracticeMode"
+        clientRequestId:
+          type: string
+          maxLength: 64
+          minLength: 8
+          pattern: "^[a-zA-Z0-9_-]+$"
+        audio:
+          type: string
+          maxLength: 34952536
+          description: Base64 encoded recorded audio data.
+        deliveryMetrics:
+          $ref: "#/components/schemas/DeliveryMetrics"
+        visualPresenceMetrics:
+          $ref: "#/components/schemas/VisualPresenceMetrics"
+        audioMimeType:
+          type: string
+          enum: [audio/webm, audio/wav, audio/mp4, audio/ogg]
+          default: audio/webm
+
+    SessionListResponse:
+      type: object
+      required: [sessions, total, page, limit]
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    DashboardData:
+      type: object
+      required: [totalSessions, averageScore, bestScore, currentStreak, longestStreak, totalMinutes, weakestSkill, strongestSkill, recentSessions, xp, level]
+      properties:
+        totalSessions:
+          type: integer
+        averageScore:
+          type: number
+        bestScore:
+          type: number
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalMinutes:
+          type: integer
+        weeklySessionCount:
+          type: integer
+        monthlySessionCount:
+          type: integer
+        weakestSkill:
+          type: string
+        strongestSkill:
+          type: string
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+        xp:
+          type: integer
+        level:
+          type: integer
+
+    ProgressPoint:
+      type: object
+      required: [date, overall, grammar, vocabulary, fluency, structure, relevance, confidence]
+      properties:
+        date:
+          type: string
+        overall:
+          type: number
+        grammar:
+          type: number
+        vocabulary:
+          type: number
+        fluency:
+          type: number
+        structure:
+          type: number
+        relevance:
+          type: number
+        confidence:
+          type: number
+
+    ProgressData:
+      type: object
+      required: [points, improvementTrend]
+      properties:
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgressPoint"
+        improvementTrend:
+          type: number
+          description: Percentage improvement over the selected period
+
+    Achievement:
+      type: object
+      required: [id, name, description, icon, xpReward, unlockedAt, unlocked]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        xpReward:
+          type: integer
+        unlocked:
+          type: boolean
+        unlockedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    AchievementsResponse:
+      type: object
+      required: [achievements, totalXp, level, nextLevelXp, currentLevelXp]
+      properties:
+        achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Achievement"
+        totalXp:
+          type: integer
+        level:
+          type: integer
+        nextLevelXp:
+          type: integer
+        currentLevelXp:
+          type: integer
+
+    PracticeExercise:
+      type: object
+      required: [type, title, description, duration]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        duration:
+          type: integer
+
+    RecommendationsData:
+      type: object
+      required: [dailyPlan, weeklyGoal, skillSuggestions, exercises]
+      properties:
+        dailyPlan:
+          type: string
+        weeklyGoal:
+          type: string
+        skillSuggestions:
+          type: array
+          items:
+            type: string
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeExercise"
+        focusSkill:
+          type: string
+        targetFillerWordCount:
+          type: ["integer", "null"]
+
+    UserProfile:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl, totalSessions, averageScore, bestScore, currentStreak, longestStreak, totalMinutes, xp, level, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        profileImageUrl:
+          type: ["string", "null"]
+        totalSessions:
+          type: integer
+        averageScore:
+          type: number
+        bestScore:
+          type: number
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalMinutes:
+          type: integer
+        xp:
+          type: integer
+        level:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time

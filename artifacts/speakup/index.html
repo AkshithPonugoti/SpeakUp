@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'dark';
+        try {
+          const stored = localStorage.getItem('vite-ui-theme');
+          if (stored === 'light' || stored === 'dark' || stored === 'system') theme = stored;
+        } catch {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
+        root.classList.remove('light', 'dark');
+        root.classList.add(resolved);
+        root.style.colorScheme = resolved;
+      })();
+    </script>
+    <style>
+      html { color-scheme: dark; min-height: 100%; background: hsl(24 15% 10%); color: hsl(30 20% 90%); }
+      html.light { color-scheme: light; background: hsl(30 20% 98%); color: hsl(30 40% 10%); }
+      body, #root { min-height: 100%; }
+      body { margin: 0; background: inherit; color: inherit; }
+      .skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 1000; transform: translateY(-200%); background: inherit; color: inherit; padding: .625rem .875rem; }
+      .skip-link:focus { transform: translateY(0); }
+    </style>
+    <title>SpeakUp | AI Public Speaking Coach</title>
+    <meta name="description" content="Practice public speaking with focused AI feedback that helps you communicate with clarity, structure, and confidence." />
+    <meta name="keywords" content="public speaking coach, speech practice, communication skills, AI speech feedback" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="SpeakUp | AI Public Speaking Coach" />
+    <meta property="og:description" content="Practice public speaking with focused AI feedback that helps you communicate with clarity, structure, and confidence." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="SpeakUp | AI Public Speaking Coach" />
+    <meta name="twitter:description" content="Practice public speaking with focused AI feedback that helps you communicate with clarity, structure, and confidence." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
